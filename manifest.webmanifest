@@ -1,0 +1,19 @@
+{
+  "name": "荒野幸存者 · 3D 肉鸽割草射击",
+  "short_name": "荒野幸存者",
+  "description": "单手摇杆边走边打，自动瞄准射击，升级成型。平原、沙漠、雪山、火山四个场景，活到 Boss 出现并击败它。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#86c8ff",
+  "theme_color": "#86c8ff",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

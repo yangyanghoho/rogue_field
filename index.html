@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>荒野幸存者 · 3D 肉鸽割草射击</title>
+  <meta name="description" content="单手摇杆边走边打：自动瞄准射击、升级选技能，在平原、沙漠、雪山、火山中活到 Boss 出现并击败它。无需登录，离线可玩。">
+  <meta name="theme-color" content="#86c8ff">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="荒野幸存者">
+  <script>
+    try { const t = (JSON.parse(localStorage.getItem("huangye:v1") || "{}").set || {}).theme || "auto";
+      document.documentElement.dataset.theme = t === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : t; } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="gl" aria-label="游戏画面"></canvas>
+    <div id="haze"></div><div id="vig"></div><div id="flash"></div><div id="hurtfx"></div>
+  </div>
+  <div id="joy" hidden></div><div id="knob" hidden></div>
+
+  <!-- 游戏中 HUD -->
+  <div id="hud" hidden>
+    <div class="xpbar"><i id="xpFill"></i></div>
+    <div class="hud-top">
+      <button class="ibtn" id="pauseBtn" aria-label="暂停">❚❚</button>
+      <div class="hud-mid"><div class="timer" id="timer">0:00</div><div class="lv" id="lvl">Lv.1</div></div>
+      <div class="hud-right"><span id="kills">☠ 0</span><span id="coinsHud">🪙 0</span></div>
+    </div>
+    <div class="hp"><i id="hpFill"></i><span id="hpText"></span></div>
+    <div class="wlist" id="wlist"></div>
+    <div class="bossbar" id="bossBar" hidden><span id="bossName"></span><div class="track"><i id="bossFill"></i></div></div>
+    <div class="pop" id="pop"></div>
+    <div class="warn" id="warn" hidden>⚠ WARNING ⚠<small>Boss 即将降临</small></div>
+    <button class="dash" id="dashBtn" aria-label="冲刺"><span>💨</span></button>
+  </div>
+
+  <!-- 首页 -->
+  <section class="screen" id="home">
+    <div class="home-top">
+      <button class="ibtn" id="themeBtn" aria-label="切换深浅色">◐</button>
+      <button class="ibtn" id="installBtn" hidden aria-label="安装到桌面">⤓</button>
+      <button class="ibtn" id="setBtn" aria-label="设置">⚙</button>
+    </div>
+    <div class="logo">
+      <h1>荒野幸存者</h1>
+      <p>单手摇杆 · 边走边打 · 升级成型</p>
+    </div>
+    <div class="home-actions">
+      <div class="stage-info"><b id="stageName"></b><span id="stageDesc"></span></div>
+      <div class="chips" id="stageRow"></div>
+      <div class="best"><span class="pill" id="diffBadge"></span><span id="bestTxt"></span><span class="pill">🪙 <span id="goldTxt">0</span></span></div>
+      <button class="big" id="playBtn"><b>开始冒险</b><small>电脑：WASD 移动，空格冲刺</small></button>
+      <button class="big alt sm" id="talentBtn"><b>天赋 · 永久强化</b></button>
+    </div>
+  </section>
+
+  <!-- 升级选择 -->
+  <section class="screen dim" id="levelup" hidden>
+    <div class="panel wide">
+      <h2>升级！选择一项强化</h2>
+      <div class="cards" id="cards"></div>
+      <button class="btn reroll" id="rerollBtn">🔄 换一批（剩 <span id="rerollN">2</span> 次）</button>
+    </div>
+  </section>
+
+  <section class="screen dim" id="pause" hidden>
+    <div class="panel">
+      <h2>暂停</h2>
+      <p class="muted" id="pauseInfo"></p>
+      <button class="big" id="resumeBtn"><b>继续</b></button>
+      <div class="row"><button class="btn" id="restartBtn">重新开始</button><button class="btn" id="pauseSet">设置</button><button class="btn" id="quitBtn">退出</button></div>
+    </div>
+  </section>
+
+  <section class="screen dim" id="result" hidden>
+    <div class="panel">
+      <div class="r-badge" id="rBadge"></div>
+      <h2 id="rTitle"></h2>
+      <div class="r-stats" id="rStats"></div>
+      <div class="r-gold" id="rGold"></div>
+      <div class="r-unlock" id="rUnlock"></div>
+      <button class="big" id="againBtn"><b>再来一局</b></button>
+      <div class="row"><button class="btn" id="rTalentBtn">天赋</button><button class="btn" id="shareBtn">分享</button><button class="btn" id="rHome">首页</button></div>
+    </div>
+  </section>
+
+  <section class="screen dim" id="talents" hidden>
+    <div class="panel">
+      <div class="sheet-head"><h2>天赋</h2><span class="pill">🪙 <span id="tGold">0</span></span></div>
+      <div class="tlist" id="tList"></div>
+      <p class="muted small">用每局获得的金币永久强化角色，所有场景通用。</p>
+      <button class="big" id="tClose"><b>完成</b></button>
+    </div>
+  </section>
+
+  <section class="screen dim" id="settings" hidden>
+    <div class="panel">
+      <h2>设置</h2>
+      <div class="set"><span>难度</span><div class="seg" id="diffSeg"><button data-d="easy">轻松</button><button data-d="normal">标准</button><button data-d="hard">困难</button></div><small class="muted small" id="diffDesc" style="width:100%"></small></div>
+      <div class="set"><span>摇杆大小</span><div class="seg" id="joySeg"><button data-j="0.85">小</button><button data-j="1">中</button><button data-j="1.25">大</button></div></div>
+      <label class="set"><span>音效</span><input type="checkbox" class="sw" data-set="sound"></label>
+      <label class="set"><span>背景音乐</span><input type="checkbox" class="sw" data-set="music"></label>
+      <label class="set"><span>振动</span><input type="checkbox" class="sw" data-set="vib"></label>
+      <div class="set"><span>画质</span><div class="seg" id="qualSeg"><button data-q="low">省电</button><button data-q="high">高清</button></div></div>
+      <div class="set"><span>主题（白天 / 夜晚）</span><div class="seg" id="themeSeg"><button data-th="auto">跟随系统</button><button data-th="light">浅色</button><button data-th="dark">深色</button></div></div>
+      <div class="row"><button class="btn danger" id="resetBtn">清除记录</button><button class="btn" id="setDone">完成</button></div>
+      <p class="muted small">难度改动在下一局生效。记录只保存在本机浏览器里，不需要登录。</p>
+    </div>
+  </section>
+
+  <section class="screen dim" id="tip" hidden>
+    <div class="panel">
+      <div class="tip-icon">🧙</div>
+      <h2>生存指南</h2>
+      <p>手指按在屏幕<b>任意位置</b>拖动即可移动（浮动摇杆）。<br>
+      角色会<b>自动瞄准、自动攻击</b>，边走边打。<br>
+      击杀掉落的宝石会让你<b>升级</b>，每次从 3 项强化里选 1 项。<br>
+      右下角 💨 是<b>冲刺</b>（短暂无敌）。活到 Boss 出现并击败它就通关！</p>
+      <button class="big" id="tipOk"><b>知道了，出发</b></button>
+    </div>
+  </section>
+
+  <div id="confetti" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript><p style="padding:2rem;text-align:center">需要启用 JavaScript 才能玩。</p></noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
