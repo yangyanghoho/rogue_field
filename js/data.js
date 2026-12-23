@@ -76,8 +76,11 @@ export const TALENTS = {
   revive: { name: "涅槃", icon: "🔥", max: 1, cost: () => 900, info: () => "每局死亡后可复活一次（回复 50% 生命）" },
 };
 
+// hp 敌人血量 / spd 敌人速度 / spawn 刷怪量 / hpP 玩家生命倍率 / dmg 玩家受到的伤害 / pdmg 玩家造成的伤害 / boss Boss 血量
+// xp 经验倍率（升级更快）/ regen 每秒额外回血 / gold 金币倍率
 export const DIFFS = [
-  { id: "easy", name: "轻松", hp: 0.8, spd: 0.92, spawn: 0.8, hpP: 1.3, desc: "敌人更弱更少，生命更多" },
-  { id: "normal", name: "标准", hp: 1, spd: 1, spawn: 1, hpP: 1, desc: "标准难度" },
-  { id: "hard", name: "困难", hp: 1.3, spd: 1.08, spawn: 1.25, hpP: 0.9, desc: "敌人更硬更多更快，金币 +40%" },
+  { id: "story", name: "入门", hp: 0.5, spd: 0.82, spawn: 0.6, hpP: 1.8, dmg: 0.45, pdmg: 1.3, boss: 0.35, xp: 1.4, regen: 1.5, gold: 1, desc: "给新手的难度：敌人很弱很少，生命很厚还会自己回血，升级更快" },
+  { id: "easy", name: "轻松", hp: 0.68, spd: 0.9, spawn: 0.75, hpP: 1.4, dmg: 0.65, pdmg: 1.12, boss: 0.48, xp: 1.2, regen: 0.6, gold: 1, desc: "敌人更弱更少，生命更多，会慢慢回血" },
+  { id: "normal", name: "标准", hp: 0.9, spd: 1, spawn: 0.9, hpP: 1.1, dmg: 0.85, boss: 0.85, xp: 1.05, regen: 0, gold: 1, desc: "标准难度" },
+  { id: "hard", name: "困难", hp: 1.3, spd: 1.08, spawn: 1.25, hpP: 0.9, dmg: 1.1, boss: 1.1, xp: 1, regen: 0, gold: 1.4, desc: "敌人更硬更多更快，金币 +40%" },
 ];
